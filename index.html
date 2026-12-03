@@ -5,5 +5,10 @@
 var HEAD='<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d2116"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">';
 function put(t){t=String(t).replace(/<head[^>]*>/i,function(m){return m+HEAD});document.open();document.write(t);document.close()}
 var API="https://script.google.com/macros/s/AKfycbyIPZVy8igfbQE1-tQeP9H7yIB-M3e-tzWT9LowrTeMCPN50bu9CEuO_8ee_rwEgSX5gQ/exec";
-function go(k){fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:"getDiagApp",a:[]})}).then(function(r){return r.json()}).then(function(j){if(j.err||!j.r)throw j.err;try{localStorage.setItem("ejun-diag-app",j.r)}catch(e){}put(j.r)}).catch(function(){if(k<3)setTimeout(function(){go(k+1)},1500*(k+1));else{var c=null;try{c=localStorage.getItem("ejun-diag-app")}catch(e){}if(c)put(c);else document.getElementById("m").textContent="접속하지 못했어요. 새로고침해 주세요."}})}
-go(0)})();</script></body></html>
+var K="ejun-diag-app",c=null;try{c=localStorage.getItem(K)}catch(e){}
+function get(){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:"getDiagApp",a:[]})}).then(function(r){return r.json()}).then(function(j){if(j.err||!j.r)throw j.err;return j.r})}
+function keep(h){try{localStorage.setItem(K,h);return localStorage.getItem(K)===h}catch(e){return false}}
+function go(k){get().then(function(h){keep(h);put(h)}).catch(function(){if(k<3)setTimeout(function(){go(k+1)},1500*(k+1));else document.getElementById("m").textContent="접속하지 못했어요. 새로고침해 주세요."})}
+/* 저장해 둔 화면을 바로 열고, 새 판은 뒤에서 받아 첫 화면일 때만 바꾼다 */
+if(c){get().then(function(h){if(h===c||!keep(h))return;var n=0;try{n=+sessionStorage.getItem("ejun-diag-re")||0;sessionStorage.setItem("ejun-diag-re",n+1)}catch(e){n=9}if(n<2&&(!window.__canReload||window.__canReload()))location.reload()}).catch(function(){});var d=function(){setTimeout(function(){put(c)},0)};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",d);else d()}
+else go(0)})();</script></body></html>
